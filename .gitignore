@@ -24,6 +24,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Workspace deployment guide (kept locally, excluded from git)
+DEPLOYMENT.md
+
 # System & Editor files
 .DS_Store
 Thumbs.db
