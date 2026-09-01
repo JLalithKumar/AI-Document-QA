@@ -6,9 +6,10 @@ import {
   createSession,
   fetchSessionById,
   setCurrentSession,
+  deleteSession,
 } from '../redux/slices/chatSlice';
 import ChatWindow from '../components/ChatWindow';
-import { Plus, MessageSquare, Globe, FileText } from 'lucide-react';
+import { Plus, MessageSquare, Globe, FileText, Trash2 } from 'lucide-react';
 import Loader from '../components/Loader';
 
 export default function ChatPage() {
@@ -43,6 +44,25 @@ export default function ChatPage() {
     navigate(`/chat/${session._id}`);
   };
 
+  const handleDeleteSession = (e, sessionId) => {
+    e.stopPropagation();
+    if (window.confirm('Are you sure you want to delete this chat session?')) {
+      dispatch(deleteSession(sessionId)).then((res) => {
+        if (!res.error) {
+          // If we deleted the active session, navigate to /chat or another session
+          if (currentSession && currentSession._id === sessionId) {
+            const remaining = sessions.filter((s) => s._id !== sessionId);
+            if (remaining.length > 0) {
+              navigate(`/chat/${remaining[0]._id}`);
+            } else {
+              navigate('/chat');
+            }
+          }
+        }
+      });
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 h-[calc(100vh-5rem)]">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 h-full">
@@ -75,25 +95,36 @@ export default function ChatPage() {
                 const isSingleDoc = !!sess.document;
 
                 return (
-                  <button
+                  <div
                     key={sess._id}
                     onClick={() => handleSelectSession(sess)}
-                    className={`w-full text-left p-3 rounded-xl transition-all duration-200 flex items-start space-x-2.5 ${
+                    className={`w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between group cursor-pointer ${
                       isSelected
-                        ? 'bg-indigo-600/20 border border-indigo-500/30 text-white'
+                        ? 'bg-indigo-600/20 border border-indigo-500/30 text-white shadow-sm'
                         : 'hover:bg-slate-900/60 text-slate-300 hover:text-white border border-transparent'
                     }`}
                   >
-                    <div className="p-1.5 rounded-lg bg-slate-950 text-indigo-400 shrink-0 mt-0.5">
-                      {isSingleDoc ? <FileText className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                    <div className="flex items-start space-x-2.5 overflow-hidden flex-1 mr-2">
+                      <div className="p-1.5 rounded-lg bg-slate-950 text-indigo-400 shrink-0 mt-0.5">
+                        {isSingleDoc ? <FileText className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+                      </div>
+                      <div className="flex-1 overflow-hidden">
+                        <p className="text-xs font-medium truncate">{sess.title || 'Untitled Session'}</p>
+                        <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                          {isSingleDoc ? `Doc: ${sess.document?.filename || 'Document'}` : 'All Documents Scope'}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1 overflow-hidden">
-                      <p className="text-xs font-medium truncate">{sess.title || 'Untitled Session'}</p>
-                      <p className="text-[10px] text-slate-400 truncate mt-0.5">
-                        {isSingleDoc ? `Doc: ${sess.document?.filename || 'Document'}` : 'All Documents Scope'}
-                      </p>
-                    </div>
-                  </button>
+
+                    {/* Delete session button */}
+                    <button
+                      onClick={(e) => handleDeleteSession(e, sess._id)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                      title="Delete chat session"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 );
               })
             )}

@@ -1,5 +1,6 @@
 import React from 'react';
 import SourceCitation from './SourceCitation';
+import MarkdownRenderer from './MarkdownRenderer';
 import { User, Bot } from 'lucide-react';
 
 export default function MessageBubble({ message, isStreaming = false }) {
@@ -20,22 +21,28 @@ export default function MessageBubble({ message, isStreaming = false }) {
 
       {/* Bubble Content */}
       <div
-        className={`max-w-[82%] rounded-2xl p-4 shadow-lg text-sm leading-relaxed ${
+        className={`max-w-[85%] rounded-2xl p-4 shadow-lg text-sm leading-relaxed ${
           isUser
             ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-tr-none'
             : 'glass-card border border-slate-800/80 text-slate-100 rounded-tl-none'
         }`}
       >
-        <div className="whitespace-pre-wrap break-words">
-          {message.content}
-          {isStreaming && (
-            <span className="inline-block w-2 h-4 ml-1 bg-indigo-400 animate-pulse rounded-sm vertical-middle" />
-          )}
-        </div>
+        {isUser ? (
+          <div className="whitespace-pre-wrap break-words">{message.content}</div>
+        ) : (
+          <div>
+            <MarkdownRenderer content={message.content} />
+            {isStreaming && (
+              <span className="inline-block w-2 h-4 ml-1 bg-indigo-400 animate-pulse rounded-sm align-middle" />
+            )}
+          </div>
+        )}
 
         {/* Source Citations */}
         {!isUser && message.sources && message.sources.length > 0 && (
-          <SourceCitation sources={message.sources} />
+          <div className="mt-3 pt-2 border-t border-slate-800/60">
+            <SourceCitation sources={message.sources} />
+          </div>
         )}
       </div>
     </div>

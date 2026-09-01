@@ -163,9 +163,31 @@ const sendMessage = async (req, res, next) => {
   }
 };
 
+// @desc    Delete a chat session
+// @route   DELETE /api/chat/sessions/:id
+// @access  Private
+const deleteSession = async (req, res, next) => {
+  try {
+    const session = await ChatSession.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user._id,
+    });
+
+    if (!session) {
+      res.status(404);
+      throw new Error('Chat session not found');
+    }
+
+    res.json({ message: 'Chat session deleted successfully', id: req.params.id });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createSession,
   getSessions,
   getSessionById,
   sendMessage,
+  deleteSession,
 };

@@ -49,6 +49,22 @@ export const fetchSessionById = createAsyncThunk(
   }
 );
 
+export const deleteSession = createAsyncThunk(
+  'chat/deleteSession',
+  async (sessionId, { rejectWithValue }) => {
+    try {
+      const { data } = await api.delete(`/chat/sessions/${sessionId}`);
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response && error.response.data.message
+          ? error.response.data.message
+          : error.message
+      );
+    }
+  }
+);
+
 const chatSlice = createSlice({
   name: 'chat',
   initialState: {
@@ -113,6 +129,14 @@ const chatSlice = createSlice({
       .addCase(fetchSessionById.fulfilled, (state, action) => {
         state.loading = false;
         state.currentSession = action.payload;
+      })
+      // Delete Session
+      .addCase(deleteSession.fulfilled, (state, action) => {
+        const deletedId = action.payload.id;
+        state.sessions = state.sessions.filter((s) => s._id !== deletedId);
+        if (state.currentSession && state.currentSession._id === deletedId) {
+          state.currentSession = state.sessions.length > 0 ? state.sessions[0] : null;
+        }
       });
   },
 });
