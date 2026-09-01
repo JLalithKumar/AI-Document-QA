@@ -37,7 +37,7 @@ function formatChatHistory(messages = [], limit = 6) {
   const recent = messages.slice(-limit);
   return recent.map((m) => ({
     role: m.role === 'assistant' ? 'assistant' : 'user',
-    content: m.content,
+    content: m.content || '',
   }));
 }
 
@@ -91,10 +91,13 @@ async function streamAnswer({ question, contextChunks, chatHistory = [], onToken
         }
       }
 
-      return fullResponseText;
+      if (fullResponseText.trim().length > 0) {
+        return fullResponseText;
+      }
+      console.warn('OpenRouter returned empty response, falling back to context summary...');
     } catch (error) {
       console.error('OpenRouter Streaming Error:', error.message || error);
-      throw new Error(`OpenRouter generation error: ${error.message}`);
+      console.warn('Falling back to local grounded response due to OpenRouter error.');
     }
   }
 
@@ -130,18 +133,19 @@ async function streamAnswer({ question, contextChunks, chatHistory = [], onToken
         }
       }
 
-      return fullResponseText;
+      if (fullResponseText.trim().length > 0) {
+        return fullResponseText;
+      }
     } catch (error) {
       console.error('Anthropic API Streaming Error:', error.message || error);
-      throw new Error(`Anthropic generation error: ${error.message}`);
     }
   }
 
-  // Option 3: Fallback simulated stream when no API keys are provided
-  console.log('⚠️ No OPENROUTER_API_KEY or ANTHROPIC_API_KEY found. Streaming local fallback response...');
+  // Option 3: Fallback simulated stream when no API keys are provided or network errors occur
+  console.log('Streaming local grounded context response...');
   let mockText = '';
-  if (contextChunks.length > 0) {
-    mockText = `Based on the provided document context [Page ${contextChunks[0].pageNumber}], here is the answer: ${contextChunks[0].text.substring(0, 150)}...`;
+  if (contextChunks && contextChunks.length > 0) {
+    mockText = `Based on the provided document context [Page ${contextChunks[0].pageNumber}]:\n\n${contextChunks[0].text}`;
   } else {
     mockText = "I don't know based on the provided documents.";
   }
@@ -154,9 +158,9 @@ async function streamAnswer({ question, contextChunks, chatHistory = [], onToken
     if (onToken) {
       onToken(token);
     }
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    await new Promise((resolve) => setTimeout(resolve, 30));
   }
-  return fullResponseText;
+  return fullResponseText || "I don't know based on the provided documents.";
 }
 
 module.exports = {
