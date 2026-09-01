@@ -1,7 +1,7 @@
 const openrouter = require('../config/openrouter');
 const anthropic = require('../config/anthropic');
 
-const DEFAULT_OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.2-3b-instruct:free';
+const DEFAULT_OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const CLAUDE_MODEL = 'claude-3-5-sonnet-20241022';
 
 /**
