@@ -45,22 +45,23 @@ export default function ChatPage() {
   };
 
   const handleDeleteSession = (e, sessionId) => {
+    e.preventDefault();
     e.stopPropagation();
-    if (window.confirm('Are you sure you want to delete this chat session?')) {
-      dispatch(deleteSession(sessionId)).then((res) => {
-        if (!res.error) {
-          // If we deleted the active session, navigate to /chat or another session
-          if (currentSession && currentSession._id === sessionId) {
-            const remaining = sessions.filter((s) => s._id !== sessionId);
-            if (remaining.length > 0) {
-              navigate(`/chat/${remaining[0]._id}`);
-            } else {
-              navigate('/chat');
-            }
+
+    dispatch(deleteSession(sessionId)).then((res) => {
+      if (!res.error) {
+        if (currentSession && currentSession._id === sessionId) {
+          const remaining = sessions.filter((s) => s._id !== sessionId);
+          if (remaining.length > 0) {
+            dispatch(setCurrentSession(remaining[0]));
+            navigate(`/chat/${remaining[0]._id}`);
+          } else {
+            dispatch(setCurrentSession(null));
+            navigate('/chat');
           }
         }
-      });
-    }
+      }
+    });
   };
 
   return (
@@ -79,7 +80,7 @@ export default function ChatPage() {
           </button>
 
           <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2 px-2 shrink-0">
-            Recent Conversations
+            Recent Conversations ({sessions.length})
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
@@ -97,14 +98,17 @@ export default function ChatPage() {
                 return (
                   <div
                     key={sess._id}
-                    onClick={() => handleSelectSession(sess)}
-                    className={`w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between group cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-xl transition-all duration-200 flex items-center justify-between group relative ${
                       isSelected
                         ? 'bg-indigo-600/20 border border-indigo-500/30 text-white shadow-sm'
                         : 'hover:bg-slate-900/60 text-slate-300 hover:text-white border border-transparent'
                     }`}
                   >
-                    <div className="flex items-start space-x-2.5 overflow-hidden flex-1 mr-2">
+                    {/* Session click area */}
+                    <div
+                      onClick={() => handleSelectSession(sess)}
+                      className="flex items-start space-x-2.5 overflow-hidden flex-1 cursor-pointer pr-2"
+                    >
                       <div className="p-1.5 rounded-lg bg-slate-950 text-indigo-400 shrink-0 mt-0.5">
                         {isSingleDoc ? <FileText className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
                       </div>
@@ -118,8 +122,9 @@ export default function ChatPage() {
 
                     {/* Delete session button */}
                     <button
+                      type="button"
                       onClick={(e) => handleDeleteSession(e, sess._id)}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/20 transition-all shrink-0 z-10"
                       title="Delete chat session"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

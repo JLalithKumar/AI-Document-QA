@@ -132,7 +132,7 @@ const chatSlice = createSlice({
       })
       // Delete Session
       .addCase(deleteSession.fulfilled, (state, action) => {
-        const deletedId = action.payload.id;
+        const deletedId = action.payload?.id || action.meta.arg;
         state.sessions = state.sessions.filter((s) => s._id !== deletedId);
         if (state.currentSession && state.currentSession._id === deletedId) {
           state.currentSession = state.sessions.length > 0 ? state.sessions[0] : null;
