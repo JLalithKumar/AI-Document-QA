@@ -1,6 +1,6 @@
 import React from 'react';
 import SourceCitation from './SourceCitation';
-import { User, Sparkles } from 'lucide-react';
+import { User, Bot } from 'lucide-react';
 
 export default function MessageBubble({ message, isStreaming = false }) {
   const isUser = message.role === 'user';
@@ -15,7 +15,7 @@ export default function MessageBubble({ message, isStreaming = false }) {
             : 'bg-slate-900 border border-indigo-500/30 text-indigo-400'
         }`}
       >
-        {isUser ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+        {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
       </div>
 
       {/* Bubble Content */}

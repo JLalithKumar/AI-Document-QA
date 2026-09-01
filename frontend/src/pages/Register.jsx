@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { register, clearAuthError } from '../redux/slices/authSlice';
-import { User, Mail, Lock, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { User, Mail, Lock, ArrowRight, AlertCircle, Bot } from 'lucide-react';
 import Loader from '../components/Loader';
 
 export default function Register() {
@@ -47,7 +47,7 @@ export default function Register() {
         
         <div className="text-center mb-8">
           <div className="inline-flex p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 mb-3 text-cyan-400">
-            <Sparkles className="w-6 h-6" />
+            <Bot className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight">Create Account</h1>
           <p className="text-xs text-slate-400 mt-1">Start chatting with AI grounded in your PDF documents</p>

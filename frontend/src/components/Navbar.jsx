@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../redux/slices/authSlice';
-import { FileText, MessageSquare, LogOut, Sparkles, Database } from 'lucide-react';
+import { FileText, MessageSquare, LogOut, Bot, Database } from 'lucide-react';
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -25,7 +25,7 @@ export default function Navbar() {
         <Link to="/" className="flex items-center space-x-3 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 p-0.5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
             <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-cyan-400" />
+              <Bot className="w-5 h-5 text-indigo-400" />
             </div>
           </div>
           <div>

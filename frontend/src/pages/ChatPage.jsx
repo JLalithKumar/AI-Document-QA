@@ -8,7 +8,7 @@ import {
   setCurrentSession,
 } from '../redux/slices/chatSlice';
 import ChatWindow from '../components/ChatWindow';
-import { Plus, MessageSquare, Globe, FileText, Sparkles } from 'lucide-react';
+import { Plus, MessageSquare, Globe, FileText } from 'lucide-react';
 import Loader from '../components/Loader';
 
 export default function ChatPage() {

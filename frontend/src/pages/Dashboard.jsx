@@ -4,7 +4,7 @@ import { fetchDocuments } from '../redux/slices/documentSlice';
 import UploadDropzone from '../components/UploadDropzone';
 import DocumentCard from '../components/DocumentCard';
 import Loader from '../components/Loader';
-import { FileText, Sparkles, FolderOpen } from 'lucide-react';
+import { FileText, Database, FolderOpen } from 'lucide-react';
 
 export default function Dashboard() {
   const dispatch = useDispatch();
@@ -33,7 +33,7 @@ export default function Dashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-card p-6 rounded-2xl border border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-white flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-indigo-400" />
+            <Database className="w-5 h-5 text-indigo-400" />
             <span>Document Knowledge Base</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">

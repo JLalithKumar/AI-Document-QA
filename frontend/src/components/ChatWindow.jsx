@@ -7,7 +7,7 @@ import {
   setStreaming,
 } from '../redux/slices/chatSlice';
 import MessageBubble from './MessageBubble';
-import { Send, Sparkles, FileText, Globe, AlertCircle } from 'lucide-react';
+import { Send, Bot, FileText, Globe, AlertCircle } from 'lucide-react';
 import Loader from './Loader';
 
 export default function ChatWindow() {
@@ -126,7 +126,7 @@ export default function ChatWindow() {
   if (!currentSession) {
     return (
       <div className="h-full flex flex-col items-center justify-center p-8 text-center glass-card rounded-2xl border border-slate-800">
-        <Sparkles className="w-12 h-12 text-indigo-400 mb-3" />
+        <Bot className="w-12 h-12 text-indigo-400 mb-3" />
         <h3 className="text-base font-semibold text-white">No Chat Session Selected</h3>
         <p className="text-xs text-slate-400 max-w-sm mt-1">
           Select an existing chat session from the sidebar or click "New Chat" to begin asking questions grounded in your documents.
@@ -164,7 +164,7 @@ export default function ChatWindow() {
       <div className="flex-1 p-6 overflow-y-auto space-y-6">
         {currentSession.messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-3 text-slate-400 my-auto py-12">
-            <Sparkles className="w-8 h-8 text-indigo-400 animate-bounce" />
+            <Bot className="w-8 h-8 text-indigo-400 animate-bounce" />
             <h4 className="text-sm font-semibold text-white">Ask your document a question</h4>
             <p className="text-xs max-w-sm">
               Answers are grounded strictly in your uploaded text chunks, complete with page citations.
