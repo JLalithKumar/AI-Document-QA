@@ -119,38 +119,15 @@ const sendMessage = async (req, res, next) => {
     // Send initial metadata SSE payload
     res.write(`event: metadata\ndata: ${JSON.stringify({ sources })}\n\n`);
 
-    // Fallback response if Anthropic API key is not configured in local environment
-    const hasAnthropicKey = process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY.startsWith('sk-ant-');
-
-    let fullAssistantResponse = '';
-
-    if (hasAnthropicKey) {
-      fullAssistantResponse = await streamAnswer({
-        question: question.trim(),
-        contextChunks: contextChunks,
-        chatHistory: session.messages,
-        onToken: (token) => {
-          res.write(`event: token\ndata: ${JSON.stringify({ token })}\n\n`);
-        },
-      });
-    } else {
-      // Mock streaming tokens for local testing when API key is pending
-      console.log('⚠️ ANTHROPIC_API_KEY not configured. Streaming mock response tokens...');
-      let mockText = '';
-      if (contextChunks.length > 0) {
-        mockText = `Based on the provided document context [Page ${contextChunks[0].pageNumber}], here is the answer: ${contextChunks[0].text.substring(0, 150)}...`;
-      } else {
-        mockText = "I don't know based on the provided documents.";
-      }
-
-      const words = mockText.split(' ');
-      for (const word of words) {
-        const token = word + ' ';
-        fullAssistantResponse += token;
+    // Stream LLM Answer (OpenRouter / Claude / Fallback)
+    const fullAssistantResponse = await streamAnswer({
+      question: question.trim(),
+      contextChunks: contextChunks,
+      chatHistory: session.messages,
+      onToken: (token) => {
         res.write(`event: token\ndata: ${JSON.stringify({ token })}\n\n`);
-        await new Promise((resolve) => setTimeout(resolve, 40));
-      }
-    }
+      },
+    });
 
     // 2. Save user message and assistant message to MongoDB ChatSession
     session.messages.push({
